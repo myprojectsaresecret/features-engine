@@ -1,0 +1,45 @@
+name: NEPSE Feature Engineering
+
+on:
+  # Run at 15:05 daily after Account 1 completes
+  schedule:
+    - cron: '35 9 * * 1-5'  # 09:35 UTC = 15:05 Nepal time
+  
+  # Allow manual trigger
+  workflow_dispatch:
+
+jobs:
+  feature-engineering:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run feature engineering
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          DATA_LAKE_OWNER: ${{ secrets.DATA_LAKE_OWNER }}
+          DATA_LAKE_REPO: ${{ secrets.DATA_LAKE_REPO }}
+          DATA_LAKE_BRANCH: main
+          LOG_TO_FILE: true
+        run: python scripts/main.py
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feature-engineering-logs
+          path: logs/
+          retention-days: 7
