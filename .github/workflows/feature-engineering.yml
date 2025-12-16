@@ -3,7 +3,7 @@ name: NEPSE Feature Engineering
 on:
   # Run at 15:05 daily after Account 1 completes
   schedule:
-    - cron: '35 9 * * 1-5'  # 09:35 UTC = 15:05 Nepal time
+    - cron: '20 9 * * 1-5'  # 09:35 UTC = 15:05 Nepal time
   
   # Allow manual trigger
   workflow_dispatch:
